@@ -1,0 +1,13 @@
+<svg width="512" height="384" viewBox="0 0 512 384" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="384" rx="40" fill="url(#bg)"/>
+  <circle cx="410" cy="88" r="52" fill="rgba(255,255,255,0.18)"/>
+  <circle cx="104" cy="304" r="80" fill="rgba(255,255,255,0.14)"/>
+  <rect x="96" y="150" width="320" height="96" rx="24" fill="rgba(255,255,255,0.95)"/><g fill="#d66a4d"><rect x="124" y="176" width="34" height="20" rx="8"/><rect x="168" y="176" width="34" height="20" rx="8"/><rect x="212" y="176" width="34" height="20" rx="8"/><rect x="256" y="176" width="34" height="20" rx="8"/><rect x="300" y="176" width="34" height="20" rx="8"/><rect x="344" y="176" width="44" height="20" rx="8"/><rect x="140" y="206" width="232" height="18" rx="9"/></g>
+  <text x="44" y="66" fill="white" font-family="Segoe UI Variable Display, Bahnschrift, sans-serif" font-size="28" font-weight="700">KEY</text>
+  <defs>
+    <linearGradient id="bg" x1="46" y1="24" x2="450" y2="346" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F2B880"/>
+      <stop offset="1" stop-color="#D66A4D"/>
+    </linearGradient>
+  </defs>
+</svg>

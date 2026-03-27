@@ -1,0 +1,140 @@
+@inject AuthenticationService AuthService
+@inject CartApiService CartService
+
+@if (IsOpen)
+{
+    <div class="modal-backdrop" @onclick="HandleBackdropClick">
+        <section class="auth-dialog" @onclick:stopPropagation>
+            <button class="dialog-close" @onclick="CloseAsync">×</button>
+            <div class="dialog-copy">
+                <p class="eyebrow">账号中心</p>
+                <h2>@(isRegisterMode ? "创建你的商城账号" : "欢迎回来")</h2>
+                <p>@(isRegisterMode ? "注册后会自动登录，并立即拥有自己的数据库购物车。" : "登录后即可把喜欢的商品持久化到 PostgreSQL 购物车。")</p>
+            </div>
+
+            <div class="mode-switch">
+                <button class="@(isRegisterMode ? "tab-button" : "tab-button active")" @onclick="ShowLogin">登录</button>
+                <button class="@(isRegisterMode ? "tab-button active" : "tab-button")" @onclick="ShowRegister">注册</button>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="dialog-error">@errorMessage</div>
+            }
+
+            @if (!isRegisterMode)
+            {
+                <EditForm Model="loginModel" OnValidSubmit="LoginAsync">
+                    <div class="form-grid">
+                        <label>
+                            <span>邮箱</span>
+                            <InputText @bind-Value="loginModel.Email" />
+                        </label>
+                        <label>
+                            <span>密码</span>
+                            <InputText @bind-Value="loginModel.Password" type="password" />
+                        </label>
+                    </div>
+                    <div class="dialog-actions">
+                        <button class="ghost-button" type="button" @onclick="UseDemoAccount">填入演示账号</button>
+                        <button class="primary-button" type="submit" disabled="@isSubmitting">@(isSubmitting ? "登录中..." : "立即登录")</button>
+                    </div>
+                </EditForm>
+                <p class="demo-hint">演示账号：ada@mall.local / MallDemo123</p>
+            }
+            else
+            {
+                <EditForm Model="registerModel" OnValidSubmit="RegisterAsync">
+                    <div class="form-grid">
+                        <label>
+                            <span>用户名</span>
+                            <InputText @bind-Value="registerModel.UserName" />
+                        </label>
+                        <label>
+                            <span>邮箱</span>
+                            <InputText @bind-Value="registerModel.Email" />
+                        </label>
+                        <label class="full-width">
+                            <span>密码</span>
+                            <InputText @bind-Value="registerModel.Password" type="password" />
+                        </label>
+                    </div>
+                    <div class="dialog-actions">
+                        <button class="ghost-button" type="button" @onclick="CloseAsync">取消</button>
+                        <button class="primary-button" type="submit" disabled="@isSubmitting">@(isSubmitting ? "注册中..." : "创建账号")</button>
+                    </div>
+                </EditForm>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private bool isRegisterMode;
+    private bool isSubmitting;
+    private string? errorMessage;
+    private LoginRequest loginModel = new() { Email = "ada@mall.local", Password = "MallDemo123" };
+    private RegisterRequest registerModel = new();
+
+    private void ShowLogin()
+    {
+        isRegisterMode = false;
+    }
+
+    private void ShowRegister()
+    {
+        isRegisterMode = true;
+    }
+
+    private void UseDemoAccount()
+    {
+        loginModel = new LoginRequest { Email = "ada@mall.local", Password = "MallDemo123" };
+        errorMessage = null;
+    }
+
+    private async Task LoginAsync()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+        var result = await AuthService.LoginAsync(loginModel);
+        isSubmitting = false;
+
+        if (!result.Success)
+        {
+            errorMessage = result.Error;
+            return;
+        }
+
+        await CartService.RefreshAsync();
+        await CloseAsync();
+    }
+
+    private async Task RegisterAsync()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+        var result = await AuthService.RegisterAsync(registerModel);
+        isSubmitting = false;
+
+        if (!result.Success)
+        {
+            errorMessage = result.Error;
+            return;
+        }
+
+        await CartService.RefreshAsync();
+        await CloseAsync();
+    }
+
+    private Task HandleBackdropClick() => CloseAsync();
+
+    private async Task CloseAsync()
+    {
+        errorMessage = null;
+        isSubmitting = false;
+        await OnClose.InvokeAsync();
+    }
+}

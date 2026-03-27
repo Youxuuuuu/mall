@@ -1,0 +1,89 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject AuthenticationService AuthService
+@inject CartApiService CartService
+
+<div class="shell">
+    <header class="shell-header">
+        <div class="brand-block">
+            <div class="brand-mark">M</div>
+            <div>
+                <div class="brand-title">Mellow Market</div>
+                <div class="brand-subtitle">两页式 .NET PC 商城演示</div>
+            </div>
+        </div>
+
+        <nav class="shell-nav">
+            <NavLink href="/" Match="NavLinkMatch.All">商品页</NavLink>
+            <NavLink href="/cart">购物车</NavLink>
+        </nav>
+
+        <div class="shell-actions">
+            <NavLink href="/cart" class="cart-link">
+                购物车
+                <span class="cart-badge">@(CartService.CurrentCart?.TotalQuantity ?? 0)</span>
+            </NavLink>
+
+            @if (AuthService.IsAuthenticated)
+            {
+                <div class="user-pill">
+                    <span>@AuthService.CurrentUser?.UserName</span>
+                    <span class="user-email">@AuthService.CurrentUser?.Email</span>
+                </div>
+                <button class="ghost-button" @onclick="LogoutAsync">退出</button>
+            }
+            else
+            {
+                <button class="primary-button" @onclick="OpenAuthDialog">登录 / 注册</button>
+            }
+        </div>
+    </header>
+
+    <main class="shell-content">
+        @Body
+    </main>
+</div>
+
+<AuthDialog IsOpen="@isAuthDialogOpen" OnClose="CloseAuthDialogAsync" />
+
+@code {
+    private bool isAuthDialogOpen;
+
+    protected override void OnInitialized()
+    {
+        AuthService.Changed += HandleStateChanged;
+        AuthService.SignInRequested += OpenAuthDialog;
+        CartService.Changed += HandleStateChanged;
+    }
+
+    private void OpenAuthDialog()
+    {
+        isAuthDialogOpen = true;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private Task CloseAuthDialogAsync()
+    {
+        isAuthDialogOpen = false;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task LogoutAsync()
+    {
+        await AuthService.LogoutAsync();
+        await CartService.RefreshAsync();
+    }
+
+    private void HandleStateChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        AuthService.Changed -= HandleStateChanged;
+        AuthService.SignInRequested -= OpenAuthDialog;
+        CartService.Changed -= HandleStateChanged;
+    }
+}

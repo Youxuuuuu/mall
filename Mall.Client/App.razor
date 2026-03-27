@@ -1,0 +1,29 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationService AuthService
+@inject CartApiService CartService
+
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(App).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+        <NotFound>
+            <PageTitle>页面未找到</PageTitle>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <section class="panel-empty">
+                    <h1>页面未找到</h1>
+                    <p>这个地址暂时没有内容，回到商品页继续逛逛吧。</p>
+                </section>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthService.InitializeAsync();
+        await CartService.InitializeAsync();
+    }
+}

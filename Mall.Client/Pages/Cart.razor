@@ -1,0 +1,131 @@
+@page "/cart"
+@implements IDisposable
+@inject CartApiService CartService
+@inject AuthenticationService AuthService
+
+<PageTitle>购物车</PageTitle>
+
+<section class="section-head cart-head">
+    <div>
+        <p class="eyebrow">购物车</p>
+        <h1>把想要的桌面灵感先存起来</h1>
+        <p>购物车数据会和当前登录账号绑定，并持久化到 PostgreSQL。</p>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(statusMessage))
+{
+    <div class="status-banner">@statusMessage</div>
+}
+
+@if (!AuthService.IsAuthenticated)
+{
+    <section class="panel-empty">
+        <h2>登录后查看你的专属购物车</h2>
+        <p>当前还没有登录账号，先登录或注册，再把喜欢的商品加入购物车。</p>
+        <button class="primary-button" @onclick="OpenLogin">去登录</button>
+    </section>
+}
+else if (isLoading)
+{
+    <section class="panel-empty">
+        <h2>购物车加载中</h2>
+        <p>正在读取数据库里的购物车数据...</p>
+    </section>
+}
+else if (CartService.CurrentCart is null || CartService.CurrentCart.Items.Count == 0)
+{
+    <section class="panel-empty">
+        <h2>你的购物车还是空的</h2>
+        <p>先去商品页挑几件喜欢的装备吧。</p>
+        <a class="primary-button" href="/">回到商品页</a>
+    </section>
+}
+else
+{
+    <section class="cart-layout">
+        <div class="cart-list">
+            @foreach (var item in CartService.CurrentCart.Items)
+            {
+                <article class="cart-item-row">
+                    <img src="@item.ImageUrl" alt="@item.ProductName" />
+                    <div class="cart-item-copy">
+                        <div class="cart-item-meta">@item.Category</div>
+                        <h3>@item.ProductName</h3>
+                        <p>@item.UnitPrice.ToString("C") / 件</p>
+                    </div>
+                    <div class="qty-box">
+                        <button @onclick="() => ChangeQuantityAsync(item.ProductId, item.Quantity - 1)">-</button>
+                        <span>@item.Quantity</span>
+                        <button @onclick="() => ChangeQuantityAsync(item.ProductId, item.Quantity + 1)">+</button>
+                    </div>
+                    <strong class="line-total">@item.LineTotal.ToString("C")</strong>
+                    <button class="text-button" @onclick="() => RemoveItemAsync(item.ProductId)">移除</button>
+                </article>
+            }
+        </div>
+
+        <aside class="summary-card">
+            <p class="eyebrow">订单汇总</p>
+            <div class="summary-line">
+                <span>商品数量</span>
+                <strong>@CartService.CurrentCart.TotalQuantity</strong>
+            </div>
+            <div class="summary-line total-line">
+                <span>合计</span>
+                <strong>@CartService.CurrentCart.TotalAmount.ToString("C")</strong>
+            </div>
+            <p class="summary-note">演示项目不包含结算流程，这里保留商城购物车的真实数据交互与汇总展示。</p>
+            <a class="primary-button summary-button" href="/">继续选购</a>
+        </aside>
+    </section>
+}
+
+@code {
+    private bool isLoading = true;
+    private string? statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCartAsync();
+        CartService.Changed += HandleCartChanged;
+    }
+
+    private async Task LoadCartAsync()
+    {
+        if (!AuthService.IsAuthenticated)
+        {
+            isLoading = false;
+            return;
+        }
+
+        isLoading = true;
+        statusMessage = await CartService.RefreshAsync();
+        isLoading = false;
+    }
+
+    private void OpenLogin()
+    {
+        AuthService.RequestSignIn();
+    }
+
+    private async Task ChangeQuantityAsync(Guid productId, int quantity)
+    {
+        statusMessage = await CartService.UpdateQuantityAsync(productId, quantity);
+    }
+
+    private async Task RemoveItemAsync(Guid productId)
+    {
+        statusMessage = await CartService.RemoveItemAsync(productId);
+    }
+
+    private void HandleCartChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        CartService.Changed -= HandleCartChanged;
+    }
+}

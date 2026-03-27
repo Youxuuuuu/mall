@@ -1,0 +1,12 @@
+.vs/
+.nuget/
+.logs/
+.codex/
+
+**/bin/
+**/obj/
+
+*.user
+*.suo
+*.cache
+*.tmp

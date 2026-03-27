@@ -1,0 +1,13 @@
+<svg width="512" height="384" viewBox="0 0 512 384" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="384" rx="40" fill="url(#bg)"/>
+  <circle cx="410" cy="88" r="52" fill="rgba(255,255,255,0.18)"/>
+  <circle cx="104" cy="304" r="80" fill="rgba(255,255,255,0.14)"/>
+  <path d="M236 118h40l34 116h-108z" fill="#ffffff"/><rect x="236" y="236" width="40" height="70" rx="18" fill="#fff8e1"/><rect x="184" y="302" width="144" height="22" rx="11" fill="#fff"/>
+  <text x="44" y="66" fill="white" font-family="Segoe UI Variable Display, Bahnschrift, sans-serif" font-size="28" font-weight="700">LIGHT</text>
+  <defs>
+    <linearGradient id="bg" x1="46" y1="24" x2="450" y2="346" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6E27B"/>
+      <stop offset="1" stop-color="#D49B1F"/>
+    </linearGradient>
+  </defs>
+</svg>

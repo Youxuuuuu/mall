@@ -8,4 +8,5 @@ public sealed record ProductDto(
     decimal Price,
     int Stock,
     string ImageUrl,
-    bool IsFeatured);
+    bool IsFeatured,
+    bool IsFavorite);

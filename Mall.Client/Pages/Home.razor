@@ -1,114 +1,218 @@
 @page "/"
+@implements IDisposable
 @inject CatalogService CatalogService
 @inject CartApiService CartService
+@inject FavoriteApiService FavoriteService
 @inject AuthenticationService AuthService
 
-<PageTitle>��Ʒҳ</PageTitle>
+<PageTitle>商品页</PageTitle>
+
+<ToastOverlay Message="@toastMessage"
+              IsSuccess="@isToastSuccess"
+              SuccessDescription="商品状态已经更新，你可以继续浏览，也可以去购物车或收藏页查看。"
+              WarningDescription="请加购别的商品" />
 
 <section class="hero-panel">
     <div>
         <p class="eyebrow">Mellow Market</p>
-        <h1>����������һ�������������</h1>
-        <p class="hero-copy">һ���� Blazor WebAssembly��ASP.NET Core API �� PostgreSQL ���ɵļ�� PC �̳���ʾ������������ʵ��Ʒ���ݡ�ע���˺ţ����ѹ��ﳵ�־û������ݿ⡣</p>
+        <h2>把成长、阅读与日常照护放进同一个温柔小商城</h2>
+        <p class="hero-copy">
+            你可以按分类浏览商品、搜索关键词、筛选价格，并把绘本、玩具、洗护和喂养用品加入购物车或收藏夹。
+        </p>
         <div class="hero-actions">
-            <a class="primary-button" href="#catalog">����ѡ��</a>
-            <a class="ghost-button" href="/cart">�鿴���ﳵ</a>
+            <a class="primary-button" href="#catalog">现在选购</a>
+            <a class="ghost-button" href="/cart">查看购物车</a>
         </div>
     </div>
 
-    <div class="hero-card">
-        <div class="hero-kicker">������ʾ��Ϣ</div>
+    @* <div class="hero-card">
+        <div class="hero-kicker">开发演示信息</div>
         <div class="hero-stat-grid">
             <div>
-                <strong>8</strong>
-                <span>���ݿ���Ʒ</span>
+                <strong>@catalog.TotalCount</strong>
+                <span>数据库商品</span>
             </div>
             <div>
                 <strong>3</strong>
-                <span>Ԥ����ʾ�˺�</span>
+                <span>预置演示账号</span>
             </div>
             <div>
-                <strong>2</strong>
-                <span>��ҵ��ҳ��</span>
+                <strong>8</strong>
+                <span>每页展示数量</span>
             </div>
         </div>
-        <p class="demo-hint">��ʾ��¼��ada@mall.local / MallDemo123</p>
+        <p class="demo-hint">演示登录：ada@mall.local / MallDemo123</p>
+    </div> *@
+    <div class="hero-card">
+        <img  src="https://images.pexels.com/photos/2801567/pexels-photo-2801567.jpeg?auto=compress&cs=tinysrgb&h=750&w=1260" alt="" />
     </div>
 </section>
 
-@if (!string.IsNullOrWhiteSpace(statusMessage))
-{
-    <div class="status-banner">@statusMessage</div>
-}
-
-<section id="catalog" class="section-head">
-    <div>
-        <p class="eyebrow">��Ʒ�б�</p>
-        <h2>�ʺ����桢�칫��ͨ�ڳ����ľ�ѡװ��</h2>
-    </div>
-</section>
-
-@if (isLoading)
-{
-    <section class="product-grid">
-        @for (var i = 0; i < 4; i++)
-        {
-            <article class="product-card skeleton-card"></article>
-        }
-    </section>
-}
-else
-{
-    <section class="product-grid">
-        @foreach (var product in products)
-        {
-            <article class="product-card">
-                <div class="product-media">
-                    @if (product.IsFeatured)
-                    {
-                        <span class="featured-badge">��ѡ</span>
-                    }
-                    <img src="@product.ImageUrl" alt="@product.Name" />
-                </div>
-
-                <div class="product-body">
-                    <div class="product-meta">
-                        <span>@product.Category</span>
-                        <span>��� @product.Stock</span>
-                    </div>
-                    <h3>@product.Name</h3>
-                    <p>@product.Description</p>
-                </div>
-
-                <div class="product-footer">
-                    <strong>@product.Price.ToString("C")</strong>
-                    <button class="primary-button" @onclick="() => AddToCartAsync(product)">���빺�ﳵ</button>
-                </div>
-            </article>
-        }
-    </section>
-}
+<CatalogBrowser Eyebrow="商品列表"
+                Title="覆盖阅读启蒙、洗护玩具、学习出行与睡眠陪伴的分类好物"
+                Description="你可以按关键词、分类和价格区间筛选商品，也可以直接收藏喜欢的好物。"
+                EmptyTitle="这个筛选条件下暂时没有商品"
+                EmptyDescription="试试切换分类、调整价格范围，或者清空筛选后重新浏览。"
+                IsLoading="@isLoading"
+                Catalog="@catalog"
+                Filters="@filters"
+                SearchRequested="@HandleSearchRequestedAsync"
+                ClearFiltersRequested="@HandleClearFiltersAsync"
+                PricePresetSelected="@HandlePricePresetSelectedAsync"
+                CategoryChanged="@HandleCategoryChangedAsync"
+                PageChanged="@HandlePageChangedAsync"
+                AddToCartRequested="@AddToCartAsync"
+                ToggleFavoriteRequested="@ToggleFavoriteAsync" />
 
 @code {
-    private IReadOnlyList<ProductDto> products = Array.Empty<ProductDto>();
+    private const string AllCategory = "全部商品";
+    private const int ToastDurationMs = 900;
+
+    private readonly CatalogFilterState filters = new();
+    private ProductCatalogPageDto catalog = CreateEmptyCatalog();
     private bool isLoading = true;
-    private string? statusMessage;
+    private string? toastMessage;
+    private bool isToastSuccess = true;
+    private CancellationTokenSource? toastCts;
 
     protected override async Task OnInitializedAsync()
     {
-        products = await CatalogService.GetProductsAsync();
+        await LoadProductsAsync();
+    }
+
+    private async Task LoadProductsAsync(string? category = null, int page = 1)
+    {
+        var (minPrice, maxPrice, error) = filters.ParsePriceRange();
+        if (!string.IsNullOrWhiteSpace(error))
+        {
+            ShowToast(error, false);
+            return;
+        }
+
+        isLoading = true;
+        StateHasChanged();
+        catalog = await CatalogService.GetProductsAsync(category, page, filters.Keyword, minPrice, maxPrice);
         isLoading = false;
+    }
+
+    private Task HandleSearchRequestedAsync()
+        => LoadProductsAsync(catalog.SelectedCategory, 1);
+
+    private async Task HandleClearFiltersAsync()
+    {
+        filters.Clear();
+        await LoadProductsAsync(AllCategory, 1);
+    }
+
+    private async Task HandlePricePresetSelectedAsync(string preset)
+    {
+        filters.ApplyPreset(preset);
+        await LoadProductsAsync(catalog.SelectedCategory, 1);
+    }
+
+    private async Task HandleCategoryChangedAsync(string category)
+    {
+        if (string.Equals(category, catalog.SelectedCategory, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        await LoadProductsAsync(category, 1);
+    }
+
+    private async Task HandlePageChangedAsync(int page)
+    {
+        if (page < 1 || page > catalog.TotalPages || page == catalog.Page)
+        {
+            return;
+        }
+
+        await LoadProductsAsync(catalog.SelectedCategory, page);
     }
 
     private async Task AddToCartAsync(ProductDto product)
     {
         if (!AuthService.IsAuthenticated)
         {
-            statusMessage = "���빺�ﳵǰ���ȵ�¼��";
+            ShowToast("加入购物车前请先登录。", false);
             AuthService.RequestSignIn();
             return;
         }
 
-        statusMessage = await CartService.AddItemAsync(product.Id) ?? $"�ѽ� {product.Name} ���빺�ﳵ��";
+        var error = await CartService.AddItemAsync(product.Id);
+        ShowToast(error ?? $"已将 {product.Name} 加入购物车。", error is null);
+    }
+
+    private async Task ToggleFavoriteAsync(ProductDto product)
+    {
+        if (!AuthService.IsAuthenticated)
+        {
+            ShowToast("收藏商品前请先登录。", false);
+            AuthService.RequestSignIn();
+            return;
+        }
+
+        var targetFavoriteState = !product.IsFavorite;
+        var error = await FavoriteService.SetFavoriteAsync(product.Id, targetFavoriteState);
+        if (!string.IsNullOrWhiteSpace(error))
+        {
+            ShowToast(error, false);
+            return;
+        }
+
+        catalog = catalog with
+        {
+            Items = catalog.Items
+                .Select(item => item.Id == product.Id ? item with { IsFavorite = targetFavoriteState } : item)
+                .ToArray()
+        };
+
+        ShowToast(targetFavoriteState ? "已加入收藏。" : "已取消收藏。", true);
+    }
+
+    private void ShowToast(string message, bool isSuccess)
+    {
+        toastCts?.Cancel();
+        toastCts?.Dispose();
+
+        toastMessage = message;
+        isToastSuccess = isSuccess;
+
+        var cts = new CancellationTokenSource();
+        toastCts = cts;
+
+        _ = InvokeAsync(StateHasChanged);
+        _ = HideToastAsync(cts);
+    }
+
+    private async Task HideToastAsync(CancellationTokenSource cts)
+    {
+        try
+        {
+            await Task.Delay(ToastDurationMs, cts.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (!ReferenceEquals(toastCts, cts))
+        {
+            return;
+        }
+
+        toastMessage = null;
+        await InvokeAsync(StateHasChanged);
+        cts.Dispose();
+        toastCts = null;
+    }
+
+    private static ProductCatalogPageDto CreateEmptyCatalog()
+        => new([], [AllCategory], AllCategory, 1, 8, 0, 0);
+
+    public void Dispose()
+    {
+        toastCts?.Cancel();
+        toastCts?.Dispose();
     }
 }

@@ -1,0 +1,227 @@
+@using Mall.Client.Models
+
+<section id="catalog" class="section-head">
+    <div>
+        <p class="eyebrow">@Eyebrow</p>
+        <h2>@Title</h2>
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <p>@Description</p>
+        }
+    </div>
+
+    @if (!IsLoading)
+    {
+        <div class="catalog-filter-shell">
+            <div class="catalog-search-row">
+                <input class="search-input"
+                       type="text"
+                       placeholder="搜索商品、分类或关键词"
+                       @bind="Filters.Keyword" />
+                <button type="button" class="primary-button" @onclick='() => SearchRequested.InvokeAsync()'>搜索</button>
+                <button type="button" class="ghost-button" @onclick='() => ClearFiltersRequested.InvokeAsync()'>清空筛选</button>
+            </div>
+
+            <div class="catalog-price-row">
+                <div class="price-preset-group">
+                    @foreach (var preset in PricePresets)
+                    {
+                        <button type="button"
+                                class="@GetPricePresetClass(preset.Key)"
+                                @onclick='() => PricePresetSelected.InvokeAsync(preset.Key)'>
+                            @preset.Label
+                        </button>
+                    }
+                </div>
+
+                <div class="price-input-group">
+                    <input class="price-input" type="number" min="0" step="1" placeholder="最低价" @bind="Filters.MinPriceText" />
+                    <span class="price-separator">-</span>
+                    <input class="price-input" type="number" min="0" step="1" placeholder="最高价" @bind="Filters.MaxPriceText" />
+                </div>
+            </div>
+        </div>
+
+        <div class="catalog-toolbar">
+            <div class="catalog-tabs" role="tablist" aria-label="商品分类">
+                @foreach (var category in Catalog.Categories)
+                {
+                    <button type="button"
+                            class="@GetTabClass(category)"
+                            @onclick='() => CategoryChanged.InvokeAsync(category)'>
+                        @category
+                    </button>
+                }
+            </div>
+
+            <p class="catalog-summary">
+                当前分类：@Catalog.SelectedCategory · 第 @Catalog.Page 页 / 共 @(Catalog.TotalPages == 0 ? 1 : Catalog.TotalPages) 页
+            </p>
+        </div>
+    }
+</section>
+
+@if (IsLoading)
+{
+    <section class="product-grid">
+        @for (var i = 0; i < 8; i++)
+        {
+            <article class="product-card skeleton-card"></article>
+        }
+    </section>
+}
+else if (Catalog.Items.Count == 0)
+{
+    <section class="catalog-empty">
+        <h3>@EmptyTitle</h3>
+        <p>@EmptyDescription</p>
+    </section>
+}
+else
+{
+    <section class="product-grid">
+        @foreach (var product in Catalog.Items)
+        {
+            <article class="product-card">
+                <div class="product-media">
+                    @if (product.IsFeatured)
+                    {
+                        <span class="featured-badge">精选</span>
+                    }
+
+                    <button type="button"
+                            class="@GetFavoriteClass(product)"
+                            @onclick='() => ToggleFavoriteRequested.InvokeAsync(product)'
+                            aria-label="@(product.IsFavorite ? "取消收藏" : "加入收藏")">
+                        @(product.IsFavorite ? "♥" : "♡")
+                    </button>
+
+                    <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" />
+                </div>
+
+                <div class="product-body">
+                    <div class="product-meta">
+                        <span>@product.Category</span>
+                        <span class="@GetStockClass(product)">@GetStockText(product)</span>
+                    </div>
+                    <h3>@product.Name</h3>
+                    <p>@product.Description</p>
+                </div>
+
+                <div class="product-footer">
+                    <div class="product-price-block">
+                        <strong>@product.Price.ToString("C")</strong>
+                    </div>
+
+                    <div class="catalog-card-actions">
+                        <button type="button" class="favorite-text-button" @onclick='() => ToggleFavoriteRequested.InvokeAsync(product)'>
+                            @(product.IsFavorite ? "已收藏" : "收藏")
+                        </button>
+                        <button type="button"
+                                class="primary-button"
+                                disabled="@(product.Stock <= 0)"
+                                @onclick='() => AddToCartRequested.InvokeAsync(product)'>
+                            @(product.Stock <= 0 ? "暂时缺货" : "加入购物车")
+                        </button>
+                    </div>
+                </div>
+            </article>
+        }
+    </section>
+
+    @if (Catalog.TotalPages > 1)
+    {
+        <nav class="pagination-bar" aria-label="分页导航">
+            <button type="button"
+                    class="ghost-button"
+                    disabled="@(Catalog.Page == 1)"
+                    @onclick='() => PageChanged.InvokeAsync(Catalog.Page - 1)'>
+                上一页
+            </button>
+
+            <div class="pagination-pages">
+                @for (var pageNumber = 1; pageNumber <= Catalog.TotalPages; pageNumber++)
+                {
+                    var targetPage = pageNumber;
+
+                    <button type="button"
+                            class="@GetPageClass(targetPage)"
+                            @onclick='() => PageChanged.InvokeAsync(targetPage)'>
+                        @targetPage
+                    </button>
+                }
+            </div>
+
+            <button type="button"
+                    class="ghost-button"
+                    disabled="@(Catalog.Page == Catalog.TotalPages)"
+                    @onclick='() => PageChanged.InvokeAsync(Catalog.Page + 1)'>
+                下一页
+            </button>
+        </nav>
+    }
+}
+
+@code {
+    private static readonly (string Key, string Label)[] PricePresets =
+    [
+        (CatalogFilterState.AllPreset, "全部价格"),
+        (CatalogFilterState.Under100Preset, "0-99"),
+        (CatalogFilterState.Between100And199Preset, "100-199"),
+        (CatalogFilterState.Over200Preset, "200+")
+    ];
+
+    [Parameter] public string Eyebrow { get; set; } = "商品列表";
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string EmptyTitle { get; set; } = "没有商品";
+    [Parameter] public string EmptyDescription { get; set; } = "可以调整筛选条件后再试试。";
+    [Parameter] public bool IsLoading { get; set; }
+    [Parameter] public ProductCatalogPageDto Catalog { get; set; } = new([], ["全部商品"], "全部商品", 1, 8, 0, 0);
+    [Parameter] public CatalogFilterState Filters { get; set; } = new();
+    [Parameter] public EventCallback SearchRequested { get; set; }
+    [Parameter] public EventCallback ClearFiltersRequested { get; set; }
+    [Parameter] public EventCallback<string> PricePresetSelected { get; set; }
+    [Parameter] public EventCallback<string> CategoryChanged { get; set; }
+    [Parameter] public EventCallback<int> PageChanged { get; set; }
+    [Parameter] public EventCallback<ProductDto> AddToCartRequested { get; set; }
+    [Parameter] public EventCallback<ProductDto> ToggleFavoriteRequested { get; set; }
+
+    private string GetTabClass(string category)
+        => string.Equals(category, Catalog.SelectedCategory, StringComparison.Ordinal)
+            ? "tab-button is-active"
+            : "tab-button";
+
+    private string GetPageClass(int pageNumber)
+        => pageNumber == Catalog.Page
+            ? "tab-button page-button is-active"
+            : "tab-button page-button";
+
+    private string GetPricePresetClass(string presetKey)
+        => string.Equals(Filters.SelectedPricePreset, presetKey, StringComparison.Ordinal)
+            ? "price-chip is-active"
+            : "price-chip";
+
+    private static string GetFavoriteClass(ProductDto product)
+        => product.IsFavorite ? "favorite-icon-button is-active" : "favorite-icon-button";
+
+    private static string GetStockClass(ProductDto product)
+    {
+        if (product.Stock <= 0)
+        {
+            return "stock-chip is-empty";
+        }
+
+        return product.Stock <= 3 ? "stock-chip is-low" : "stock-chip";
+    }
+
+    private static string GetStockText(ProductDto product)
+    {
+        if (product.Stock <= 0)
+        {
+            return "暂时缺货";
+        }
+
+        return product.Stock <= 3 ? $"仅剩 {product.Stock} 件" : $"库存 {product.Stock}";
+    }
+}

@@ -1,0 +1,199 @@
+@page "/favorites"
+@implements IDisposable
+@inject AuthenticationService AuthService
+@inject FavoriteApiService FavoriteService
+@inject CartApiService CartService
+
+<PageTitle>我的收藏</PageTitle>
+
+<ToastOverlay Message="@toastMessage"
+              IsSuccess="@isToastSuccess"
+              SuccessDescription="收藏状态已经更新，你可以继续整理自己的喜欢清单。"
+              WarningDescription="登录后才能保存你的收藏列表，并在不同设备上同步查看。" />
+
+<section class="section-head">
+    <div>
+        <p class="eyebrow">我的收藏</p>
+        <h1>把暂时不想错过的好物先收进收藏夹</h1>
+        <p>收藏列表会和当前登录账号绑定，支持分类、关键词和价格筛选。</p>
+    </div>
+</section>
+
+@if (!AuthService.IsAuthenticated)
+{
+    <section class="panel-empty">
+        <h2>登录后查看你的专属收藏夹</h2>
+        <p>当前还没有登录账号，先登录或注册，再把喜欢的商品加入收藏。</p>
+        <button class="primary-button" @onclick="OpenLogin">去登录</button>
+    </section>
+}
+else
+{
+    <CatalogBrowser Eyebrow="收藏列表"
+                    Title="把阅读、洗护、玩具和出行好物整理成自己的喜欢清单"
+                    Description="点击收藏按钮可以从清单里移除，筛选条件会和商品页保持一致。"
+                    EmptyTitle="你还没有收藏任何商品"
+                    EmptyDescription="先回到商品页挑几件喜欢的商品，点一下心形按钮就能收藏到这里。"
+                    IsLoading="@isLoading"
+                    Catalog="@catalog"
+                    Filters="@filters"
+                    SearchRequested="@HandleSearchRequestedAsync"
+                    ClearFiltersRequested="@HandleClearFiltersAsync"
+                    PricePresetSelected="@HandlePricePresetSelectedAsync"
+                    CategoryChanged="@HandleCategoryChangedAsync"
+                    PageChanged="@HandlePageChangedAsync"
+                    AddToCartRequested="@AddToCartAsync"
+                    ToggleFavoriteRequested="@ToggleFavoriteAsync" />
+}
+
+@code {
+    private const string AllCategory = "全部商品";
+    private const int ToastDurationMs = 900;
+
+    private readonly CatalogFilterState filters = new();
+    private ProductCatalogPageDto catalog = CreateEmptyCatalog();
+    private bool isLoading;
+    private string? toastMessage;
+    private bool isToastSuccess = true;
+    private CancellationTokenSource? toastCts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthService.IsAuthenticated)
+        {
+            await LoadFavoritesAsync();
+        }
+    }
+
+    private void OpenLogin()
+    {
+        AuthService.RequestSignIn();
+    }
+
+    private async Task LoadFavoritesAsync(string? category = null, int page = 1)
+    {
+        var (minPrice, maxPrice, error) = filters.ParsePriceRange();
+        if (!string.IsNullOrWhiteSpace(error))
+        {
+            ShowToast(error, false);
+            return;
+        }
+
+        if (!AuthService.IsAuthenticated)
+        {
+            return;
+        }
+
+        isLoading = true;
+        StateHasChanged();
+        catalog = await FavoriteService.GetFavoritesAsync(category, page, filters.Keyword, minPrice, maxPrice);
+        isLoading = false;
+    }
+
+    private Task HandleSearchRequestedAsync()
+        => LoadFavoritesAsync(catalog.SelectedCategory, 1);
+
+    private async Task HandleClearFiltersAsync()
+    {
+        filters.Clear();
+        await LoadFavoritesAsync(AllCategory, 1);
+    }
+
+    private async Task HandlePricePresetSelectedAsync(string preset)
+    {
+        filters.ApplyPreset(preset);
+        await LoadFavoritesAsync(catalog.SelectedCategory, 1);
+    }
+
+    private async Task HandleCategoryChangedAsync(string category)
+    {
+        if (string.Equals(category, catalog.SelectedCategory, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        await LoadFavoritesAsync(category, 1);
+    }
+
+    private async Task HandlePageChangedAsync(int page)
+    {
+        if (page < 1 || page > catalog.TotalPages || page == catalog.Page)
+        {
+            return;
+        }
+
+        await LoadFavoritesAsync(catalog.SelectedCategory, page);
+    }
+
+    private async Task AddToCartAsync(ProductDto product)
+    {
+        if (!AuthService.IsAuthenticated)
+        {
+            ShowToast("加入购物车前请先登录。", false);
+            AuthService.RequestSignIn();
+            return;
+        }
+
+        var error = await CartService.AddItemAsync(product.Id);
+        ShowToast(error ?? $"已将 {product.Name} 加入购物车。", error is null);
+    }
+
+    private async Task ToggleFavoriteAsync(ProductDto product)
+    {
+        var error = await FavoriteService.RemoveAsync(product.Id);
+        if (!string.IsNullOrWhiteSpace(error))
+        {
+            ShowToast(error, false);
+            return;
+        }
+
+        ShowToast($"已将 {product.Name} 移出收藏。", true);
+        await LoadFavoritesAsync(catalog.SelectedCategory, catalog.Page);
+    }
+
+    private void ShowToast(string message, bool isSuccess)
+    {
+        toastCts?.Cancel();
+        toastCts?.Dispose();
+
+        toastMessage = message;
+        isToastSuccess = isSuccess;
+
+        var cts = new CancellationTokenSource();
+        toastCts = cts;
+
+        _ = InvokeAsync(StateHasChanged);
+        _ = HideToastAsync(cts);
+    }
+
+    private async Task HideToastAsync(CancellationTokenSource cts)
+    {
+        try
+        {
+            await Task.Delay(ToastDurationMs, cts.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (!ReferenceEquals(toastCts, cts))
+        {
+            return;
+        }
+
+        toastMessage = null;
+        await InvokeAsync(StateHasChanged);
+        cts.Dispose();
+        toastCts = null;
+    }
+
+    private static ProductCatalogPageDto CreateEmptyCatalog()
+        => new([], [AllCategory], AllCategory, 1, 8, 0, 0);
+
+    public void Dispose()
+    {
+        toastCts?.Cancel();
+        toastCts?.Dispose();
+    }
+}

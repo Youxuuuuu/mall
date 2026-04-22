@@ -1,0 +1,76 @@
+.toast-overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    pointer-events: none;
+    z-index: 45;
+}
+
+.toast-card {
+    width: min(460px, calc(100vw - 32px));
+    padding: 24px 26px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(249, 240, 233, 0.95));
+    box-shadow: 0 28px 60px rgba(43, 28, 18, 0.22);
+    backdrop-filter: blur(16px);
+    text-align: center;
+    animation: toast-in 0.24s ease-out;
+}
+
+.toast-card.is-success {
+    box-shadow: 0 28px 60px rgba(148, 72, 43, 0.22);
+}
+
+.toast-card.is-warning {
+    background: linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(248, 237, 227, 0.96));
+}
+
+.toast-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 108px;
+    padding: 7px 14px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    background: rgba(183, 95, 69, 0.12);
+    color: var(--accent-strong);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.toast-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+    letter-spacing: -0.03em;
+}
+
+.toast-card p {
+    margin: 12px 0 0;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 860px) {
+    .toast-card {
+        padding: 22px 20px;
+        border-radius: 24px;
+    }
+}

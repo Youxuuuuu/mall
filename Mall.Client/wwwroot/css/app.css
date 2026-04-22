@@ -232,6 +232,12 @@ img {
     backdrop-filter: blur(18px);
 }
 
+.hero-card img {
+    border-radius: 8px; /* 图片内缩圆角 */
+    display: block;     /* 避免图片底部空白间隙 */
+    width: 100%;        /* 根据需要自适应 */
+}
+
 .hero-panel {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
@@ -431,7 +437,10 @@ img {
 }
 
 .cart-item-row img {
-    width: 120px;
+    width: 100%;
+    max-width: 120px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
     border-radius: 20px;
     border: 1px solid rgba(38, 32, 24, 0.08);
     background: white;
@@ -459,6 +468,27 @@ img {
     background: var(--accent-soft);
     color: var(--accent-strong);
     cursor: pointer;
+}
+
+.qty-box button:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.cart-stock-note {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.cart-stock-note.is-warning {
+    color: #b25b1d;
+    font-weight: 700;
+}
+
+.cart-stock-note.is-danger {
+    color: #a44d4d;
+    font-weight: 700;
 }
 
 .text-button {
@@ -646,3 +676,4 @@ img {
         grid-template-columns: 1fr;
     }
 }
+

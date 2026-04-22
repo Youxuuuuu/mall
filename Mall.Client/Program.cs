@@ -14,6 +14,6 @@ builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredServ
 builder.Services.AddScoped<AuthenticationService>();
 builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<CartApiService>();
+builder.Services.AddScoped<FavoriteApiService>();
 
 await builder.Build().RunAsync();
-

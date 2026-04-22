@@ -1,32 +1,48 @@
-using Mall.Api.Data;
+using System.Security.Claims;
+using Mall.Api.Infrastructure.Errors;
+using Mall.Api.Services;
 using Mall.Contracts.Catalog;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Mall.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public sealed class ProductsController(MallDbContext dbContext) : ControllerBase
+public sealed class ProductsController(ICatalogQueryService catalogQueryService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetAll(CancellationToken cancellationToken)
+    public Task<ActionResult<ProductCatalogPageDto>> GetAll(
+        [FromQuery] string? category,
+        [FromQuery] string? keyword,
+        [FromQuery] decimal? minPrice,
+        [FromQuery] decimal? maxPrice,
+        [FromQuery] int page = 1,
+        CancellationToken cancellationToken = default)
     {
-        var products = await dbContext.Products
-            .OrderByDescending(x => x.IsFeatured)
-            .ThenBy(x => x.Category)
-            .ThenBy(x => x.Name)
-            .Select(x => new ProductDto(
-                x.Id,
-                x.Name,
-                x.Category,
-                x.Description,
-                x.Price,
-                x.Stock,
-                x.ImageUrl,
-                x.IsFeatured))
-            .ToListAsync(cancellationToken);
+        return Execute(async () => Ok(await catalogQueryService.GetProductsAsync(
+            GetOptionalUserId(),
+            category,
+            keyword,
+            minPrice,
+            maxPrice,
+            page,
+            cancellationToken)));
+    }
 
-        return Ok(products);
+    private string? GetOptionalUserId()
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier);
+    }
+
+    private async Task<ActionResult<ProductCatalogPageDto>> Execute(Func<Task<ActionResult<ProductCatalogPageDto>>> action)
+    {
+        try
+        {
+            return await action();
+        }
+        catch (ApiException ex)
+        {
+            return StatusCode(ex.StatusCode, new { message = ex.Message });
+        }
     }
 }

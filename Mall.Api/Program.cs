@@ -42,6 +42,8 @@ builder.Services.AddIdentityCore<AppUser>(options =>
 
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IFavoriteService, FavoriteService>();
+builder.Services.AddScoped<ICatalogQueryService, CatalogQueryService>();
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Key));

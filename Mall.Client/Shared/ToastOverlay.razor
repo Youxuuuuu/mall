@@ -1,0 +1,19 @@
+@if (!string.IsNullOrWhiteSpace(Message))
+{
+    <div class="toast-overlay" aria-live="polite" aria-atomic="true">
+        <div class="toast-card @(IsSuccess ? "is-success" : "is-warning")">
+            <div class="toast-badge">@(IsSuccess ? SuccessBadge : WarningBadge)</div>
+            <h3>@Message</h3>
+            <p>@(IsSuccess ? SuccessDescription : WarningDescription)</p>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool IsSuccess { get; set; }
+    [Parameter] public string SuccessBadge { get; set; } = "操作成功";
+    [Parameter] public string WarningBadge { get; set; } = "库存上限";
+    [Parameter] public string SuccessDescription { get; set; } = "商品状态已经更新，你可以继续浏览或查看对应页面。";
+    [Parameter] public string WarningDescription { get; set; } = "请先登录账号后再继续，这样数据才会和你的账户绑定并保存到数据库。";
+}

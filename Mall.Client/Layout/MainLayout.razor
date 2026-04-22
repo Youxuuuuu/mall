@@ -9,18 +9,19 @@
             <div class="brand-mark">M</div>
             <div>
                 <div class="brand-title">Mellow Market</div>
-                <div class="brand-subtitle">Á½Ò³Ê½ .NET PC ÉÌ³ÇÑİÊ¾</div>
+                <div class="brand-subtitle">æ¯å©´å•†åŸ</div>
             </div>
         </div>
 
         <nav class="shell-nav">
-            <NavLink href="/" Match="NavLinkMatch.All">ÉÌÆ·Ò³</NavLink>
-            <NavLink href="/cart">¹ºÎï³µ</NavLink>
+            <NavLink href="/" Match="NavLinkMatch.All">å•†å“é¡µ</NavLink>
+            <NavLink href="/favorites">æˆ‘çš„æ”¶è—</NavLink>
+            <NavLink href="/cart">è´­ç‰©è½¦</NavLink>
         </nav>
 
         <div class="shell-actions">
             <NavLink href="/cart" class="cart-link">
-                ¹ºÎï³µ
+                è´­ç‰©è½¦
                 <span class="cart-badge">@(CartService.CurrentCart?.TotalQuantity ?? 0)</span>
             </NavLink>
 
@@ -30,11 +31,11 @@
                     <span>@AuthService.CurrentUser?.UserName</span>
                     <span class="user-email">@AuthService.CurrentUser?.Email</span>
                 </div>
-                <button class="ghost-button" @onclick="LogoutAsync">ÍË³ö</button>
+                <button class="ghost-button" @onclick="LogoutAsync">é€€å‡º</button>
             }
             else
             {
-                <button class="primary-button" @onclick="OpenAuthDialog">µÇÂ¼ / ×¢²á</button>
+                <button class="primary-button" @onclick="OpenAuthDialog">ç™»å½• / æ³¨å†Œ</button>
             }
         </div>
     </header>

@@ -1,13 +1,15 @@
-<svg width="512" height="384" viewBox="0 0 512 384" fill="none" xmlns="http://www.w3.org/2000/svg">
+﻿<svg width="512" height="384" viewBox="0 0 512 384" fill="none" xmlns="http://www.w3.org/2000/svg">
   <rect width="512" height="384" rx="40" fill="url(#bg)"/>
-  <circle cx="410" cy="88" r="52" fill="rgba(255,255,255,0.18)"/>
-  <circle cx="104" cy="304" r="80" fill="rgba(255,255,255,0.14)"/>
-  <rect x="194" y="110" width="124" height="188" rx="62" fill="#ffffff"/><rect x="248" y="132" width="16" height="42" rx="8" fill="#4a9b7d"/><path d="M256 178v82" stroke="#d7efe5" stroke-width="12" stroke-linecap="round"/>
-  <text x="44" y="66" fill="white" font-family="Segoe UI Variable Display, Bahnschrift, sans-serif" font-size="28" font-weight="700">CLICK</text>
+  <circle cx="408" cy="86" r="54" fill="rgba(255,255,255,0.18)"/>
+  <path d="M212 108h88c20 0 36 16 36 36v114c0 20-16 36-36 36h-88c-20 0-36-16-36-36V144c0-20 16-36 36-36z" fill="#fffefc"/>
+  <rect x="226" y="136" width="60" height="92" rx="18" fill="#9bd1ff"/>
+  <rect x="238" y="244" width="36" height="28" rx="14" fill="#ffd885"/>
+  <path d="M236 126h40" stroke="#d8efff" stroke-width="8" stroke-linecap="round"/>
+  <text x="44" y="66" fill="white" font-family="Segoe UI Variable Display, Bahnschrift, sans-serif" font-size="28" font-weight="700">BOTTLE</text>
   <defs>
     <linearGradient id="bg" x1="46" y1="24" x2="450" y2="346" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#B8E6D0"/>
-      <stop offset="1" stop-color="#4A9B7D"/>
+      <stop stop-color="#CDEEE3"/>
+      <stop offset="1" stop-color="#6EB89A"/>
     </linearGradient>
   </defs>
 </svg>

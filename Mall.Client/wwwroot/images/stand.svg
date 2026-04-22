@@ -1,13 +1,16 @@
-<svg width="512" height="384" viewBox="0 0 512 384" fill="none" xmlns="http://www.w3.org/2000/svg">
+﻿<svg width="512" height="384" viewBox="0 0 512 384" fill="none" xmlns="http://www.w3.org/2000/svg">
   <rect width="512" height="384" rx="40" fill="url(#bg)"/>
-  <circle cx="410" cy="88" r="52" fill="rgba(255,255,255,0.18)"/>
-  <circle cx="104" cy="304" r="80" fill="rgba(255,255,255,0.14)"/>
-  <rect x="128" y="132" width="256" height="28" rx="14" fill="#ffffff"/><rect x="202" y="160" width="108" height="102" rx="28" fill="#fff4ef"/><rect x="180" y="262" width="152" height="22" rx="11" fill="#ffffff"/><rect x="148" y="286" width="216" height="18" rx="9" fill="#ffd6c4"/>
-  <text x="44" y="66" fill="white" font-family="Segoe UI Variable Display, Bahnschrift, sans-serif" font-size="28" font-weight="700">STAND</text>
+  <circle cx="408" cy="86" r="54" fill="rgba(255,255,255,0.18)"/>
+  <rect x="122" y="114" width="268" height="164" rx="32" fill="#fffefb"/>
+  <path d="M178 164l32-26 36 30 58-44 32 28-1 86H177l1-74z" fill="#ffdcb4"/>
+  <circle cx="210" cy="208" r="18" fill="#ffba73"/>
+  <circle cx="272" cy="194" r="16" fill="#ffd35b"/>
+  <rect x="192" y="246" width="128" height="18" rx="9" fill="#fff0d8"/>
+  <text x="44" y="66" fill="white" font-family="Segoe UI Variable Display, Bahnschrift, sans-serif" font-size="28" font-weight="700">PUZZLE</text>
   <defs>
     <linearGradient id="bg" x1="46" y1="24" x2="450" y2="346" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#F6C0A4"/>
-      <stop offset="1" stop-color="#B86946"/>
+      <stop stop-color="#FFD3B7"/>
+      <stop offset="1" stop-color="#D98764"/>
     </linearGradient>
   </defs>
 </svg>

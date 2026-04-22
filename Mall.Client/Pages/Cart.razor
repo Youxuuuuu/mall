@@ -3,13 +3,13 @@
 @inject CartApiService CartService
 @inject AuthenticationService AuthService
 
-<PageTitle>¹ºÎï³µ</PageTitle>
+<PageTitle>è´­ç‰©è½¦</PageTitle>
 
 <section class="section-head cart-head">
     <div>
-        <p class="eyebrow">¹ºÎï³µ</p>
-        <h1>°ÑÏëÒªµÄ×ÀÃæÁé¸ĞÏÈ´æÆğÀ´</h1>
-        <p>¹ºÎï³µÊı¾İ»áºÍµ±Ç°µÇÂ¼ÕËºÅ°ó¶¨£¬²¢³Ö¾Ã»¯µ½ PostgreSQL¡£</p>
+        <p class="eyebrow">è´­ç‰©è½¦</p>
+        <h1>æŠŠå­©å­æˆé•¿éœ€è¦çš„å°ç”¨å“å…ˆæ”¶è¿›è´­ç‰©è½¦</h1>
+        <p>è´­ç‰©è½¦æ•°æ®ä¼šå’Œå½“å‰ç™»å½•è´¦å·ç»‘å®šï¼Œå¹¶æŒä¹…åŒ–åˆ° PostgreSQLã€‚</p>
     </div>
 </section>
 
@@ -21,24 +21,24 @@
 @if (!AuthService.IsAuthenticated)
 {
     <section class="panel-empty">
-        <h2>µÇÂ¼ºó²é¿´ÄãµÄ×¨Êô¹ºÎï³µ</h2>
-        <p>µ±Ç°»¹Ã»ÓĞµÇÂ¼ÕËºÅ£¬ÏÈµÇÂ¼»ò×¢²á£¬ÔÙ°ÑÏ²»¶µÄÉÌÆ·¼ÓÈë¹ºÎï³µ¡£</p>
-        <button class="primary-button" @onclick="OpenLogin">È¥µÇÂ¼</button>
+        <h2>ç™»å½•åæŸ¥çœ‹ä½ çš„ä¸“å±è´­ç‰©è½¦</h2>
+        <p>å½“å‰è¿˜æ²¡æœ‰ç™»å½•è´¦å·ï¼Œå…ˆç™»å½•æˆ–æ³¨å†Œï¼Œå†æŠŠå–œæ¬¢çš„å•†å“åŠ å…¥è´­ç‰©è½¦ã€‚</p>
+        <button class="primary-button" @onclick="OpenLogin">å»ç™»å½•</button>
     </section>
 }
 else if (isLoading)
 {
     <section class="panel-empty">
-        <h2>¹ºÎï³µ¼ÓÔØÖĞ</h2>
-        <p>ÕıÔÚ¶ÁÈ¡Êı¾İ¿âÀïµÄ¹ºÎï³µÊı¾İ...</p>
+        <h2>è´­ç‰©è½¦åŠ è½½ä¸­</h2>
+        <p>æ­£åœ¨è¯»å–æ•°æ®åº“é‡Œçš„è´­ç‰©è½¦æ•°æ®...</p>
     </section>
 }
 else if (CartService.CurrentCart is null || CartService.CurrentCart.Items.Count == 0)
 {
     <section class="panel-empty">
-        <h2>ÄãµÄ¹ºÎï³µ»¹ÊÇ¿ÕµÄ</h2>
-        <p>ÏÈÈ¥ÉÌÆ·Ò³Ìô¼¸¼şÏ²»¶µÄ×°±¸°É¡£</p>
-        <a class="primary-button" href="/">»Øµ½ÉÌÆ·Ò³</a>
+        <h2>ä½ çš„è´­ç‰©è½¦è¿˜æ˜¯ç©ºçš„</h2>
+        <p>å…ˆå»å•†å“é¡µæŒ‘å‡ ä»¶ç»˜æœ¬ã€æ´—æŠ¤æˆ–é™ªä¼´æˆé•¿ç”¨å“å§ã€‚</p>
+        <a class="primary-button" href="/">å›åˆ°å•†å“é¡µ</a>
     </section>
 }
 else
@@ -52,31 +52,32 @@ else
                     <div class="cart-item-copy">
                         <div class="cart-item-meta">@item.Category</div>
                         <h3>@item.ProductName</h3>
-                        <p>@item.UnitPrice.ToString("C") / ¼ş</p>
+                        <p>@item.UnitPrice.ToString("C") / ä»¶</p>
+                        <div class="cart-stock-note @GetStockNoteClass(item)">@GetStockNote(item)</div>
                     </div>
                     <div class="qty-box">
                         <button @onclick="() => ChangeQuantityAsync(item.ProductId, item.Quantity - 1)">-</button>
                         <span>@item.Quantity</span>
-                        <button @onclick="() => ChangeQuantityAsync(item.ProductId, item.Quantity + 1)">+</button>
+                        <button disabled="@(item.Quantity >= item.Stock)" @onclick="() => ChangeQuantityAsync(item.ProductId, item.Quantity + 1)">+</button>
                     </div>
                     <strong class="line-total">@item.LineTotal.ToString("C")</strong>
-                    <button class="text-button" @onclick="() => RemoveItemAsync(item.ProductId)">ÒÆ³ı</button>
+                    <button class="text-button" @onclick="() => RemoveItemAsync(item.ProductId)">ç§»é™¤</button>
                 </article>
             }
         </div>
 
         <aside class="summary-card">
-            <p class="eyebrow">¶©µ¥»ã×Ü</p>
+            <p class="eyebrow">è®¢å•æ±‡æ€»</p>
             <div class="summary-line">
-                <span>ÉÌÆ·ÊıÁ¿</span>
+                <span>å•†å“æ•°é‡</span>
                 <strong>@CartService.CurrentCart.TotalQuantity</strong>
             </div>
             <div class="summary-line total-line">
-                <span>ºÏ¼Æ</span>
+                <span>åˆè®¡</span>
                 <strong>@CartService.CurrentCart.TotalAmount.ToString("C")</strong>
             </div>
-            <p class="summary-note">ÑİÊ¾ÏîÄ¿²»°üº¬½áËãÁ÷³Ì£¬ÕâÀï±£ÁôÉÌ³Ç¹ºÎï³µµÄÕæÊµÊı¾İ½»»¥Óë»ã×ÜÕ¹Ê¾¡£</p>
-            <a class="primary-button summary-button" href="/">¼ÌĞøÑ¡¹º</a>
+            <p class="summary-note">æ¼”ç¤ºé¡¹ç›®ä¸åŒ…å«ç»“ç®—æµç¨‹ï¼Œè¿™é‡Œä¿ç•™å•†åŸè´­ç‰©è½¦çš„çœŸå®æ•°æ®äº¤äº’ä¸æ±‡æ€»å±•ç¤ºã€‚</p>
+            <a class="primary-button summary-button" href="/">ç»§ç»­é€‰è´­</a>
         </aside>
     </section>
 }
@@ -117,6 +118,31 @@ else
     private async Task RemoveItemAsync(Guid productId)
     {
         statusMessage = await CartService.RemoveItemAsync(productId);
+    }
+
+    private static string GetStockNote(CartItemDto item)
+    {
+        if (item.Stock <= 0)
+        {
+            return "å½“å‰å·²æ— åº“å­˜ï¼Œè¯·è€ƒè™‘ç§»é™¤æˆ–å‡å°‘æ•°é‡ã€‚";
+        }
+
+        if (item.Quantity >= item.Stock)
+        {
+            return $"æœ€å¤šå¯è´­ä¹° {item.Stock} ä»¶ï¼Œå½“å‰å·²è¾¾åˆ°åº“å­˜ä¸Šé™ã€‚";
+        }
+
+        return item.Stock <= 3 ? $"åº“å­˜ç´§å¼ ï¼Œä»…å‰© {item.Stock} ä»¶ã€‚" : $"å½“å‰å¯è´­ä¹°åº“å­˜ï¼š{item.Stock} ä»¶ã€‚";
+    }
+
+    private static string GetStockNoteClass(CartItemDto item)
+    {
+        if (item.Stock <= 0)
+        {
+            return "is-danger";
+        }
+
+        return item.Quantity >= item.Stock || item.Stock <= 3 ? "is-warning" : string.Empty;
     }
 
     private void HandleCartChanged()
